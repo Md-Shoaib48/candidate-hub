@@ -12,7 +12,7 @@ Tech Stack
 
 
 
-Java 21, Spring Boot 3.5, Spring Data JPA, PostgreSQL 16, Maven, springdoc-openapi and related tech stack.
+Java 17, Spring Boot 3.x, Spring Data JPA, PostgreSQL 16, Maven, springdoc-openapi and related tech stack.
 
 
 
