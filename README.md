@@ -29,9 +29,9 @@ This creates the user `candidatehub` and two databases: `candidatehub` (the app)
 mvn spring-boot:run
 ```
 
-- App: http://localhost:8080
-- Health: http://localhost:8080/actuator/health
-- Swagger UI: http://localhost:8080/swagger-ui.html
+- App: http://localhost:8085
+- Health: http://localhost:8085/actuator/health
+- Swagger UI: http://localhost:8085/swagger-ui.html
 
 
 ## Run the Tests
@@ -41,5 +41,6 @@ mvn test
 ```
 
 Tests run against the separate `candidatehub_test` database on the same local PostgreSQL, so migrations, indexes and queries are verified on the same engine used in production and development data is never touched.
+
 
 
