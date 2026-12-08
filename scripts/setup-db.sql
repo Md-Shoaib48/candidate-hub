@@ -2,5 +2,5 @@
 --   psql -U postgres -f scripts/setup-db.sql
 -- Development credentials only; use real secrets somewhere else.
 CREATE USER candidatehub WITH PASSWORD 'candidatehub';
-CREATE DATABASE candidatehub      OWNER candidatehub;
-CREATE DATABASE candidatehub_test OWNER candidatehub;
+CREATE DATABASE candidate_hub      OWNER candidatehub;
+CREATE DATABASE candidate_hub_test OWNER candidatehub;
