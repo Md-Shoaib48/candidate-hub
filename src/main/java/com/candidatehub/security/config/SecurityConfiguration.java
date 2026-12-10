@@ -34,8 +34,8 @@ public class SecurityConfiguration {
 				.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
 						.accessDeniedHandler((req, res, ex) -> res.setStatus(HttpStatus.FORBIDDEN.value())))
 				.authorizeHttpRequests(req -> req.requestMatchers("/auth/v1/**").permitAll()
-//						.requestMatchers("/**").permitAll())
-						.requestMatchers(ALLOWED_API_WHITELIST).permitAll().anyRequest().authenticated())
+						.requestMatchers("/**").permitAll())
+//						.requestMatchers(ALLOWED_API_WHITELIST).permitAll().anyRequest().authenticated())
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class).build();
 
 	}

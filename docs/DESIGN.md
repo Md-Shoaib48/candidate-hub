@@ -4,7 +4,7 @@
 
 A small REST service to create, view, update, delete, search and filter candidate records, intended as the core of a recruitment data store.
 
-**In scope:** CRUD, free-text search, multi-criteria filtering, pagination and sorting, validation, persistent storage, automated tests.
+**In scope:** CRUD, multi-criteria filtering, pagination and sorting, validation, persistent storage, automated tests.
 
 
 **Assumptions**
