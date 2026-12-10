@@ -1,4 +1,4 @@
-package com.candidatehub.skill.service;
+package com.candidatehub.skill.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,17 +18,20 @@ import com.candidatehub.candidate.dto.Response;
 import com.candidatehub.candidate.dto.SkillDto;
 import com.candidatehub.candidate.entity.Skill;
 import com.candidatehub.candidate.repository.CandidateRepository;
+import com.candidatehub.constants.AppConstants;
+import com.candidatehub.exception.InvalidRequestException;
 import com.candidatehub.skill.exception.SkillAlreadyExistsException;
 import com.candidatehub.skill.exception.SkillInUseException;
 import com.candidatehub.skill.exception.SkillNotFoundException;
 import com.candidatehub.skill.repo.SkillRepository;
+import com.candidatehub.skill.service.SkillService;
 import com.candidatehub.util.UtilityClass;
+
 
 @Service
 public class SkillServiceImpl implements SkillService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SkillServiceImpl.class);
-	private static final String SUCCESS = "success";
 
 	private final SkillRepository skillRepository;
 	private final CandidateRepository candidateRepository;
@@ -57,7 +60,7 @@ public class SkillServiceImpl implements SkillService {
 
 		LOGGER.info("Skill created :: id: {} name: {}", saved.getId(), saved.getSkillName());
 
-		return Response.builder().message("Skill successfully saved!").status(SUCCESS).build();
+		return Response.builder().message("Skill successfully saved!").status(AppConstants.SUCCESS).build();
 	}
 
 	@Override
@@ -65,7 +68,7 @@ public class SkillServiceImpl implements SkillService {
 
 		Skill skill = findOrThrow(id);
 
-		return Response.builder().message("Skill fetched successfully!").status(SUCCESS)
+		return Response.builder().message("Skill fetched successfully!").status(AppConstants.SUCCESS)
 				.data(new SkillDto(id, skill.getSkillName())).build();
 	}
 
@@ -81,7 +84,7 @@ public class SkillServiceImpl implements SkillService {
 		List<SkillDto> skills = new ArrayList<>();
 		result.getContent().forEach(e -> skills.add(new SkillDto(e.getId(), e.getSkillName())));
 
-		return Response.builder().message("Skills fetched successfully!").status(SUCCESS)
+		return Response.builder().message("Skills fetched successfully!").status(AppConstants.SUCCESS)
 				.data(PageResponse.build(skills, result)).build();
 	}
 
@@ -105,9 +108,9 @@ public class SkillServiceImpl implements SkillService {
 			throw new SkillAlreadyExistsException("Skill already exists: " + name, e);
 		}
 
-		LOGGER.info("Skill updated id={} name={}", saved.getId(), saved.getSkillName());
+		LOGGER.info("Skill updated :: id: {} name: {}", saved.getId(), saved.getSkillName());
 
-		return Response.builder().message("Skill successfully modified!").status(SUCCESS).build();
+		return Response.builder().message("Skill successfully modified!").status(AppConstants.SUCCESS).build();
 	}
 
 	@Override
@@ -125,10 +128,16 @@ public class SkillServiceImpl implements SkillService {
 
 		LOGGER.info("Skill deleted id: {}", id);
 
-		return Response.builder().message("Skill successfully deleted!").status(SUCCESS).build();
+		return Response.builder().message("Skill successfully deleted!").status(AppConstants.SUCCESS).build();
 	}
 
 	private Skill findOrThrow(Long id) {
+
+		if (id == null) {
+
+			throw new InvalidRequestException("Skill id cannot be null.");
+		}
+
 		return skillRepository.findById(id)
 				.orElseThrow(() -> new SkillNotFoundException("No skill found for id: " + id));
 	}

@@ -2,6 +2,7 @@ package com.candidatehub.skill.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,6 +23,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 
+@Validated
 @RestController
 @RequestMapping("/api/v1" + EndPoints.SKILLS)
 public class SkillController {
@@ -38,14 +40,16 @@ public class SkillController {
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<Response> getSkill(@PathVariable @Positive Long id) {
+	public ResponseEntity<Response> getSkill(
+			@PathVariable @Positive(message = "Skill id must be a positive number.") Long id) {
 
 		return ResponseEntity.ok(skillService.getSkill(id));
 	}
 
 	@GetMapping
 	public ResponseEntity<Response> getSkills(@RequestParam(required = false) String search,
-			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int pageSize) {
+			@RequestParam(defaultValue = "0") @Min(value = 0, message = "Page number must be 0 or greater.") int page,
+			@RequestParam(defaultValue = "50") @Min(value = 1, message = "Page size must be at least 1.") @Max(value = 100, message = "Page size cannot exceed 100.") int pageSize) {
 
 		return ResponseEntity.ok(skillService.getSkills(search, page, pageSize));
 	}
@@ -57,7 +61,8 @@ public class SkillController {
 	}
 
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Response> deleteSkill(@PathVariable Long id) {
+	public ResponseEntity<Response> deleteSkill(
+			@PathVariable @Positive(message = "Skill id must be a positive number.") Long id) {
 
 		return ResponseEntity.ok(skillService.deleteSkill(id));
 	}

@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,7 +24,10 @@ import com.candidatehub.candidate.service.CandidateService;
 import com.candidatehub.constants.EndPoints;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 
+@Validated
 @RestController
 @RequestMapping("/api/v1")
 public class CandidateController {
@@ -62,19 +66,18 @@ public class CandidateController {
 	}
 
 	@DeleteMapping(EndPoints.CANDIDATES + "/delete/{id}")
-	public ResponseEntity<Void> deleteCandidateDetails(@PathVariable String id) {
+	public ResponseEntity<Response> deleteCandidateDetails(@PathVariable String id) {
 
-		candidateService.deleteCandidateDetails(id);
-
-		return ResponseEntity.noContent().build();
+		return ResponseEntity.ok(candidateService.deleteCandidateDetails(id));
 	}
 
 	@GetMapping(EndPoints.CANDIDATES)
 	public ResponseEntity<Response> filterCandidateDetails(@RequestParam(required = false) String country,
 			@RequestParam(required = false) String city, @RequestParam(required = false) Float minExp,
 			@RequestParam(required = false) Float maxExp, @RequestParam(required = false) List<CandidateStatus> status,
-			@RequestParam(required = false) List<String> skills, @RequestParam(defaultValue = "0") Integer page,
-			@RequestParam(defaultValue = "75") Integer pageSize) {
+			@RequestParam(required = false) List<String> skills,
+			@RequestParam(defaultValue = "0") @Min(value = 0, message = "Page number must be 0 or greater.") Integer page,
+			@RequestParam(defaultValue = "35") @Min(value = 1, message = "Page size must be at least 1.") @Max(value = 100, message = "Page size cannot exceed 100.") Integer pageSize) {
 
 		Response response = candidateService.filterCandidateDetails(country, city, minExp, maxExp, status, skills, page,
 				pageSize);

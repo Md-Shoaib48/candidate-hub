@@ -42,18 +42,23 @@ Base path `/api/v1`.
 
 | Method | Path | Success | Errors |
 |---|---|---|---|
-| POST | /candidates | 201 + `Location` | 400, 409 |
-| GET | /candidates/{id} | 200 | 404 |
+| POST | /candidates/save | 201 | 409 |
+| GET | /candidates/{email} | 200 | 400, 404 |
 | GET | /candidates | 200, paged | 400 |
-| PUT | /candidates/{id} | 200 | 400, 404, 409 |
-| DELETE | /candidates/{id} | 204 | 404 |
+| PUT | /candidates/update | 200 | 404, 409 |
+| DELETE | /candidates/delete/{id} | 200 | 400, 404 |
+| POST | /skills | 201 | 409 |
+| GET | /skills/{id} | 200 | 400, 404 |
+| GET | /skills | 200, paged | 400 |
+| PUT | /skills/update | 200 | 400, 404, 409 |
+| DELETE | /skills/{id} | 200 | 400, 404 |
 
-**List parameters:** `q`, `skills` (comma-separated), `minExp`, `maxExp`, `country`, `city`, `status`, `page`, `size`, `sort`.
 
 **Decisions**
 - **Pagination:** offset-based with a maximum page size of 100, which is acceptable at current scale. Keyset pagination is the planned change for deep pages (section 9).
 - **Sorting:** only whitelisted fields are accepted, so clients cannot sort on arbitrary columns.
 - **Entities are never returned directly;** request and response DTOs keep the API stable when the schema changes.
+
 
 ## 4. Error Handling and Validation
 
@@ -61,6 +66,7 @@ Base path `/api/v1`.
 - Domain exceptions map to HTTP codes in one global handler: not found -> 404, duplicate email -> 409, invalid input -> 400.
 - Duplicate email is enforced by the database unique index and the resulting violation is translated, so concurrent creates cannot both succeed.
 - Unexpected errors return a generic 500 with no stack trace; for details check the logs.
+
 
 ## 5. Security, Logging, Performance
 

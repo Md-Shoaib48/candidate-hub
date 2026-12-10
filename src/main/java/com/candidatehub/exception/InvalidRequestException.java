@@ -1,4 +1,4 @@
-package com.candidatehub.candidate.exception;
+package com.candidatehub.exception;
 
 public class InvalidRequestException extends RuntimeException {
 

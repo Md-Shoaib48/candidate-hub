@@ -49,8 +49,8 @@ public class Candidate {
 	@Column(name = "email", nullable = false, length = 250)
 	private String email;
 
-	@Column(name = "phone", length = 30)
-	private String phone;
+	@Column(name = "phone")
+	private Long phone;
 
 	@Column(name = "current_title", length = 150)
 	private String currentTitle;

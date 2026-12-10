@@ -26,7 +26,7 @@ public class CandidateResponse {
 
 	private String email;
 
-	private String phone;
+	private Long phone;
 
 	private String currentTitle;
 

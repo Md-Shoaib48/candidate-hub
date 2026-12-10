@@ -3,11 +3,9 @@ package com.candidatehub.candidate.service.impl;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,9 +29,11 @@ import com.candidatehub.candidate.exception.CandidateAlreadyExistsException;
 import com.candidatehub.candidate.exception.CandidateNotFoundException;
 import com.candidatehub.candidate.exception.DuplicateEmailException;
 import com.candidatehub.candidate.exception.InvalidExperienceRangeException;
-import com.candidatehub.candidate.exception.InvalidRequestException;
 import com.candidatehub.candidate.repository.CandidateRepository;
 import com.candidatehub.candidate.service.CandidateService;
+import com.candidatehub.constants.AppConstants;
+import com.candidatehub.exception.InvalidRequestException;
+import com.candidatehub.skill.service.SkillResolver;
 import com.candidatehub.util.UtilityClass;
 
 @Service
@@ -44,16 +44,18 @@ public class CandidateServiceImpl implements CandidateService {
 	private static final float MIN_EXP = 0f;
 	private static final float MAX_EXP = 100f;
 
-	private static final String SUCCESS = "success";
-
 	private CandidateRepository candidateRepository;
 
-	public CandidateServiceImpl(CandidateRepository candidateRepository) {
+	private SkillResolver skillResolver;
+
+	public CandidateServiceImpl(CandidateRepository candidateRepository, SkillResolver skillResolver) {
 		super();
 		this.candidateRepository = candidateRepository;
+		this.skillResolver = skillResolver;
 	}
 
 	@Override
+	@Transactional
 	public Response saveCandidateDetails(CandidateRequest candidateRequest) {
 
 		candidateRequest.setEmail(UtilityClass.normalize(candidateRequest.getEmail()));
@@ -72,14 +74,14 @@ public class CandidateServiceImpl implements CandidateService {
 
 		Set<SkillDto> skillSet = candidateRequest.getSkillSet();
 
-		Set<Skill> candidateSkills = new HashSet<>();
+		ArrayList<String> skills = new ArrayList<>();
 
 		if (skillSet != null && !skillSet.isEmpty()) {
 
-			skillSet.forEach(e -> candidateSkills.add(new Skill(null, e.getSkillName())));
-			candidate.setSkillSet(candidateSkills);
+			skillSet.forEach(e -> skills.add(e.getSkillName()));
 		}
 
+		candidate.setSkillSet(skillResolver.findOrCreate(skills));
 		try {
 			candidateRepository.save(candidate);
 
@@ -89,9 +91,10 @@ public class CandidateServiceImpl implements CandidateService {
 			throw new CandidateAlreadyExistsException("Candidate already exists for the given email.", e);
 		}
 
-		return Response.builder().message("Candidate data successfully saved!").status(SUCCESS).build();
+		return Response.builder().message("Candidate data successfully saved!").status(AppConstants.SUCCESS).build();
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public Response getCandidateDetails(String emailId) {
 
@@ -105,8 +108,8 @@ public class CandidateServiceImpl implements CandidateService {
 
 		CandidateResponse response = buildCandidateResponse(candidate);
 
-		return Response.builder().message("Candidate data fetched successfully!").status(SUCCESS).data(response)
-				.build();
+		return Response.builder().message("Candidate data fetched successfully!").status(AppConstants.SUCCESS)
+				.data(response).build();
 	}
 
 	private static CandidateResponse buildCandidateResponse(Candidate candidate) {
@@ -158,13 +161,14 @@ public class CandidateServiceImpl implements CandidateService {
 
 		Set<SkillDto> skillSet = candidateRequest.getSkillSet();
 
-		Set<Skill> candidateSkills = new HashSet<>();
+		ArrayList<String> skills = new ArrayList<>();
 
 		if (skillSet != null && !skillSet.isEmpty()) {
 
-			skillSet.forEach(e -> candidateSkills.add(new Skill(null, e.getSkillName())));
-			candidate.setSkillSet(candidateSkills);
+			skillSet.forEach(e -> skills.add(e.getSkillName()));
 		}
+
+		candidate.setSkillSet(skillResolver.findOrCreate(skills));
 
 		try {
 			candidateRepository.save(candidate);
@@ -173,7 +177,7 @@ public class CandidateServiceImpl implements CandidateService {
 			throw new CandidateAlreadyExistsException("Another candidate already uses the given email.", e);
 		}
 
-		return Response.builder().message("Candidate data successfully modified!").status(SUCCESS).build();
+		return Response.builder().message("Candidate data successfully modified!").status(AppConstants.SUCCESS).build();
 	}
 
 	@Override
@@ -186,10 +190,11 @@ public class CandidateServiceImpl implements CandidateService {
 		}
 		candidateRepository.deleteById(uuid);
 
-		return Response.builder().message("Candidate data successfully deleted!").status(SUCCESS).build();
+		return Response.builder().message("Candidate data successfully deleted!").status(AppConstants.SUCCESS).build();
 
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public Response filterCandidateDetails(String country, String city, Float minExp, Float maxExp,
 			List<CandidateStatus> statuses, List<String> skills, Integer page, Integer pageSize) {
@@ -197,12 +202,12 @@ public class CandidateServiceImpl implements CandidateService {
 		float min = minExp == null ? MIN_EXP : minExp;
 		float max = maxExp == null ? MAX_EXP : maxExp;
 		if (min < MIN_EXP || max > MAX_EXP || min > max) {
-			throw new InvalidExperienceRangeException("Experience range must satisfy 0 <= minExp <= maxExp <= 100");
+			throw new InvalidExperienceRangeException("Experience range must between >= 0 and <=100");
 		}
 
 		boolean allStatuses = statuses == null || statuses.isEmpty();
 
-		Set<String> skillNames = normalizeSkills(skills);
+		Set<String> skillNames = UtilityClass.normalizeSkills(skills);
 		boolean noSkills = skillNames.isEmpty();
 
 		Pageable pageable = PageRequest.of(page, pageSize,
@@ -217,8 +222,8 @@ public class CandidateServiceImpl implements CandidateService {
 
 		PageResponse<CandidateResponse> response = PageResponse.build(candidates, pageResult);
 
-		return Response.builder().message("Candidate details fetched successfully!").status(SUCCESS).data(response)
-				.build();
+		return Response.builder().message("Candidate details fetched successfully!").status(AppConstants.SUCCESS)
+				.data(response).build();
 	}
 
 	private static UUID parseId(String id) {
@@ -227,15 +232,6 @@ public class CandidateServiceImpl implements CandidateService {
 		} catch (IllegalArgumentException | NullPointerException e) {
 			throw new InvalidRequestException("Invalid candidate id.");
 		}
-	}
-
-	private static Set<String> normalizeSkills(List<String> skills) {
-
-		if (skills == null)
-			return Collections.emptySet();
-
-		return skills.stream().map(UtilityClass::normalize).filter(s -> !s.isEmpty())
-				.collect(Collectors.toCollection(LinkedHashSet::new));
 	}
 
 }

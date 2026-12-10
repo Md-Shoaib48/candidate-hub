@@ -21,7 +21,7 @@ Install PostgreSQL, start it, then create the development and test databases:
 psql -U postgres -f scripts/setup-db.sql
 ```
 
-This creates the user `candidatehub` and two databases: `candidatehub` (the app) and `candidatehub_test` (automated tests).
+This creates the user `candidatehub` and two databases: `candidate_hub` (the app) and `candidate_hub_test ` (automated tests).
 
 ## Run the Application
 
@@ -30,8 +30,8 @@ mvn spring-boot:run
 ```
 
 - App: http://localhost:8085
-- Health: http://localhost:8085/actuator/health
-- Swagger UI: http://localhost:8085/swagger-ui.html
+- Health: http://localhost:8085/candidate-hub/actuator/health
+- Swagger UI: http://localhost:8085/candidate-hub/swagger-ui.html
 
 
 ## Run the Tests
