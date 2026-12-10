@@ -32,7 +32,7 @@ a user with username `recruiter@chub.com` and password `recruiter` to generate a
    ```bash
    psql -U postgres -f scripts/setup-db.sql
    ```
-   *(Creates user `candidatehub`, databases `candidate_hub` and `candidate_hub_test`, the `users` table in `candidate_hub`, and a demo user `recruiter@chub.com` / `recruiter` for generating JWT tokens via `POST /candidate-hub/auth/v1/users/signin`.)*
+   *(Creates user `candidatehub`, databases `candidate_hub` and `candidate_hub_test`, the `users` table in `candidate_hub`, and a demo user `recruiter@chub.com` / `recruiter` for generating JWT tokens via `POST /candidate-hub/auth/v1/signin`.)*
 3. **Build and resolve Maven dependencies**:
    ```bash
    mvn clean install -DskipTests
@@ -51,7 +51,7 @@ a user with username `recruiter@chub.com` and password `recruiter` to generate a
 > JWT authentication is currently bypassed (`permitAll` on all endpoints). To enable it:
 > 1. Open `src/main/java/com/candidatehub/security/config/SecurityConfiguration.java`.
 > 2. Comment out line 37 (`.requestMatchers("/**").permitAll())`) and uncomment line 38 (`.requestMatchers(ALLOWED_API_WHITELIST).permitAll().anyRequest().authenticated())`).
-> 3. Restart the app, register a user via `POST /candidate-hub/auth/v1/users/register` (or sign in via `POST /candidate-hub/auth/v1/signin` if `recruiter@chub.com` / `recruiter` exists), and pass `Authorization: Bearer <token>` on `/api/v1/**` requests.
+> 3. Restart the app, register a user via `POST /candidate-hub/auth/v1/register` (or sign in via `POST /candidate-hub/auth/v1/signin` if `recruiter@chub.com` / `recruiter` exists), and pass `Authorization: Bearer <token>` on `/api/v1/**` requests.
 
 
 Tests run against the separate `candidate_hub_test` database on the same local PostgreSQL, so migrations, indexes and queries are verified on the same engine used in production and development data is never touched.

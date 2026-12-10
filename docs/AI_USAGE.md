@@ -45,7 +45,7 @@ The five main areas are 1 to 5. Areas 6 to 8 are additional uses that came up du
 
 | What AI produced | What I changed |
 |---|---|
-| Filter query in JPQL with optional parameters | Adapted names to my conventions, passed an empty list for the unused status filter, used my own InvalidExperienceValueException and Response wrapper, and kept page and page size as request parameters. |
+| Filter query in JPQL with optional parameters | Adapted names to my conventions, passed an empty list for the unused status filter, used my own InvalidExperienceRangeException and Response wrapper, and kept page and page size as request parameters. |
 | JWT utility for the current jjwt API | Adopted the new API, renamed the class to JwtUtils, and kept the secret and expiry in application.properties. |
 | Entity drafts | Wrote my own entities (with Lombok and my own table and field names) and used the AI only to review them. |
 
