@@ -88,7 +88,7 @@ public class CandidateServiceImpl implements CandidateService {
 			LOGGER.info("Candidate created :: id: {} status: {}", candidate.getId(), candidate.getStatus());
 
 		} catch (DataIntegrityViolationException e) {
-			throw new CandidateAlreadyExistsException("Candidate already exists for the given email.", e);
+			throw new CandidateAlreadyExistsException("Candidate already exists for the given email.");
 		}
 
 		return Response.builder().message("Candidate data successfully saved!").status(AppConstants.SUCCESS).build();
@@ -100,6 +100,7 @@ public class CandidateServiceImpl implements CandidateService {
 
 		if (emailId == null || emailId.trim().isEmpty()) {
 
+			LOGGER.warn("Invalid email.");
 			throw new InvalidRequestException("Email must not be null or empty.");
 		}
 
@@ -174,7 +175,7 @@ public class CandidateServiceImpl implements CandidateService {
 			candidateRepository.save(candidate);
 
 		} catch (DataIntegrityViolationException e) {
-			throw new CandidateAlreadyExistsException("Another candidate already uses the given email.", e);
+			throw new CandidateAlreadyExistsException("Another candidate already uses the given email.");
 		}
 
 		return Response.builder().message("Candidate data successfully modified!").status(AppConstants.SUCCESS).build();
@@ -202,6 +203,8 @@ public class CandidateServiceImpl implements CandidateService {
 		float min = minExp == null ? MIN_EXP : minExp;
 		float max = maxExp == null ? MAX_EXP : maxExp;
 		if (min < MIN_EXP || max > MAX_EXP || min > max) {
+
+			LOGGER.warn("Invalid experience range!");
 			throw new InvalidExperienceRangeException("Experience range must between >= 0 and <=100");
 		}
 

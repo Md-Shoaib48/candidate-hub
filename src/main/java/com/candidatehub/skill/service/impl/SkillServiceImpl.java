@@ -27,7 +27,6 @@ import com.candidatehub.skill.repo.SkillRepository;
 import com.candidatehub.skill.service.SkillService;
 import com.candidatehub.util.UtilityClass;
 
-
 @Service
 public class SkillServiceImpl implements SkillService {
 
@@ -135,6 +134,7 @@ public class SkillServiceImpl implements SkillService {
 
 		if (id == null) {
 
+			LOGGER.warn("Invalid Skill id!");
 			throw new InvalidRequestException("Skill id cannot be null.");
 		}
 

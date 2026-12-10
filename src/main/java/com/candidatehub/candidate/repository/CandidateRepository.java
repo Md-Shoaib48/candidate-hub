@@ -23,12 +23,6 @@ public interface CandidateRepository extends JpaRepository<Candidate, UUID> {
 
 	boolean existsByEmail(String email);
 
-//	@Query(value = "SELECT c.* FROM candidate c JOIN candidate_skills cs ON c.id = cs.candidate_id JOIN skill s ON s.id = cs.skill_id "
-//			+ " WHERE (?1 = 'all' OR ?1 = c.country) AND (?2 = 'all' OR ?2 = c.city) AND (?3 = 0 OR ?3 = c.years_of_experience) AND "
-//			+ " (?4 IN ('all') OR ?4 IN (c.status)) AND (?5 IN ('all') OR s.skill_name IN (?5))", nativeQuery = true)
-//	Page<Candidate> fetchCandidates(String country, String city, Integer yearOfExp, String[] statuses, String[] skills,
-//			Pageable pageable);
-
 	@Query("""
 			select c from Candidate c
 			where (:country = '' or lower(c.country) = :country)

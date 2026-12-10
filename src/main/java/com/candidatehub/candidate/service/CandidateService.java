@@ -2,13 +2,10 @@ package com.candidatehub.candidate.service;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
-
 import com.candidatehub.candidate.constants.CandidateStatus;
 import com.candidatehub.candidate.dto.CandidateRequest;
 import com.candidatehub.candidate.dto.Response;
 
-@Service
 public interface CandidateService {
 
 	Response saveCandidateDetails(CandidateRequest candidateRequest);

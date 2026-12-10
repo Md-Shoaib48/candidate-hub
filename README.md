@@ -40,7 +40,7 @@ mvn spring-boot:run
 mvn test
 ```
 
-Tests run against the separate `candidatehub_test` database on the same local PostgreSQL, so migrations, indexes and queries are verified on the same engine used in production and development data is never touched.
+Tests run against the separate `candidate_hub_test` database on the same local PostgreSQL, so migrations, indexes and queries are verified on the same engine used in production and development data is never touched.
 
 
 

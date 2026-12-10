@@ -36,14 +36,17 @@ public class CandidateResponse {
 
 	private String country;
 
+	@Builder.Default
 	private Float yearsOfExperience = 0f;
 
+	@Builder.Default
 	private CandidateStatus status = CandidateStatus.NEW;
 
 	private LocalDateTime createdAt;
 
 	private LocalDateTime lastUpdatedAt;
 
+	@Builder.Default
 	private Set<SkillDto> skillSet = new HashSet<>();
 
 }

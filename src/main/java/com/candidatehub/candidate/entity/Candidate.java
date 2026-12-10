@@ -14,6 +14,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
@@ -33,7 +34,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @Builder
 @Entity
-@Table(name = "candidate", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
+@Table(name = "candidate", uniqueConstraints = @UniqueConstraint(columnNames = "email"), indexes = {
+		@Index(name = "idx_candidate_experience", columnList = "years_of_experience"),
+		@Index(name = "idx_candidate_status", columnList = "status"),
+		@Index(name = "idx_candidate_created_at", columnList = "created_at, id") })
 public class Candidate {
 
 	@Id
@@ -81,7 +85,7 @@ public class Candidate {
 
 	@Builder.Default
 	@ManyToMany
-	@JoinTable(name = "candidate_skills", joinColumns = @JoinColumn(name = "candidate_id"), inverseJoinColumns = @JoinColumn(name = "skill_id"))
+	@JoinTable(name = "candidate_skills", joinColumns = @JoinColumn(name = "candidate_id"), inverseJoinColumns = @JoinColumn(name = "skill_id"), indexes = @Index(name = "idx_candidate_skills_skill", columnList = "skill_id, candidate_id"))
 	private Set<Skill> skillSet = new HashSet<>();
 
 	@PrePersist

@@ -11,8 +11,4 @@ public class CandidateAlreadyExistsException extends RuntimeException {
 		super(messsage);
 	}
 
-	public CandidateAlreadyExistsException(String messsage, Throwable cause) {
-		super(messsage, cause);
-	}
-
 }
