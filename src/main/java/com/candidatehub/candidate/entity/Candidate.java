@@ -5,6 +5,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import org.hibernate.annotations.BatchSize;
+
 import com.candidatehub.candidate.constants.CandidateStatus;
 
 import jakarta.persistence.Column;
@@ -84,6 +86,7 @@ public class Candidate {
 	private LocalDateTime lastUpdatedAt;
 
 	@Builder.Default
+	@BatchSize(size = 100)
 	@ManyToMany
 	@JoinTable(name = "candidate_skills", joinColumns = @JoinColumn(name = "candidate_id"), inverseJoinColumns = @JoinColumn(name = "skill_id"), indexes = @Index(name = "idx_candidate_skills_skill", columnList = "skill_id, candidate_id"))
 	private Set<Skill> skillSet = new HashSet<>();

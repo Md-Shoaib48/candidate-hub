@@ -50,7 +50,7 @@ a user with username `recruiter@chub.com` and password `recruiter` to generate a
 > **Note — Enabling JWT Authentication:**
 > JWT authentication is currently bypassed (`permitAll` on all endpoints). To enable it:
 > 1. Open `src/main/java/com/candidatehub/security/config/SecurityConfiguration.java`.
-> 2. Comment out line 37 (`.requestMatchers("/**").permitAll())`) and uncomment line 38 (`.requestMatchers(ALLOWED_API_WHITELIST).permitAll().anyRequest().authenticated())`).
+> 2. Comment out line 43 (`.requestMatchers("/**").permitAll())`) and uncomment line 44 (`.requestMatchers(ALLOWED_API_WHITELIST).permitAll().anyRequest().authenticated())`).
 > 3. Restart the app, register a user via `POST /candidate-hub/auth/v1/register` (or sign in via `POST /candidate-hub/auth/v1/signin` if `recruiter@chub.com` / `recruiter` exists), and pass `Authorization: Bearer <token>` on `/api/v1/**` requests.
 
 

@@ -55,7 +55,7 @@ Base path `/api/v1`.
 
 **Decisions**
 - **Pagination:** offset-based with a maximum page size of 100, which is acceptable at current scale. Keyset pagination is the planned change for deep pages.
-- **Sorting:** only whitelisted fields are accepted, so clients cannot sort on arbitrary columns.
+- **Sorting:** uses a fixed server-side sort (`createdAt DESC, id ASC` for candidates; `skillName ASC` for skills), so clients cannot sort on arbitrary columns.
 - **Entities are never returned directly;** request and response DTOs keep the API stable when the schema changes.
 
 
@@ -71,7 +71,7 @@ Base path `/api/v1`.
 
 **Security**
 - All queries are parameterized (JPA/Specifications), preventing SQL injection.
-- Input is validated and length-bounded; sort fields are whitelisted; page size is capped.
+- Input is validated and length-bounded; sorting is fixed server-side; page size is capped at 100.
 - Candidate data is treated as personal data: email and phone are not written to logs.
 
 **Logging:** SLF4J. Levels: INFO for lifecycle events, WARN for client errors, ERROR for unexpected failures.
