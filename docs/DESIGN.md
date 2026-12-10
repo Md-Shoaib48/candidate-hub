@@ -77,3 +77,14 @@ Base path `/api/v1`.
 **Logging:** SLF4J. Levels: INFO for lifecycle events, WARN for client errors, ERROR for unexpected failures.
 
 **Performance:** mandatory pagination, added indexes, N+1 avoidance when loading skills (entity graph).
+
+
+## 6. Scaling & Evolution Plan
+
+As users and candidate records grow (hundreds of thousands to millions of records, high concurrent traffic), the service can evolve incrementally without a full rewrite:
+
+- **Keyset (cursor) pagination:** Replacing offset-based `PageRequest` with cursor pagination on `(created_at, id)` so deep pages stay fast instead of scanning and discarding rows.
+- **Database indexing:** Adding composite and functional indexes on filter columns (`lower(email)`, `lower(country)`, `lower(city)`, `status`, `years_of_experience`, `(created_at, id)`).
+- **Distributed caching (Redis):** Cache frequently accessed, low-churn data such as the `Skill` catalog (`SkillResolver` / `/skills`) and hot candidate lookups with TTLs and invalidation on updates.
+- **Concurrency control and rate limiting:** Adding `@Version` optimistic locking on `Candidate` (returning `409` on stale updates) and per-user/IP rate limiting at the API Gateway or via Redis on search and auth endpoints.
+- **Stateless horizontal scaling:** Because authentication is stateless (JWT), can run multiple app instances behind a load balancer without sticky sessions.
